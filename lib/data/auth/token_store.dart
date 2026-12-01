@@ -20,8 +20,16 @@ class TokenStore {
   bool get hasAccessToken => _accessToken?.isNotEmpty == true;
 
   Future<void> initialize() async {
-    _accessToken = await _secureStorage.read(key: AppConstants.token);
-    _refreshToken = await _secureStorage.read(key: AppConstants.refreshToken);
+    try {
+      _accessToken = await _secureStorage.read(key: AppConstants.token);
+      _refreshToken = await _secureStorage.read(key: AppConstants.refreshToken);
+    } catch (_) {
+      _accessToken = null;
+      _refreshToken = null;
+      try {
+        await _secureStorage.deleteAll();
+      } catch (_) {}
+    }
 
     final legacyAccess = _legacyPreferences.getString(AppConstants.token);
     final legacyRefresh =

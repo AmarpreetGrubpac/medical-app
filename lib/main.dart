@@ -3,7 +3,6 @@ import 'dart:developer';
 import 'dart:io';
 
 import 'package:cached_network_image/cached_network_image.dart';
-import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -18,8 +17,6 @@ import 'package:grubpac_driver/core/flavor/app_flavor_config.dart';
 import 'package:grubpac_driver/helper/get_di.dart';
 import 'package:grubpac_driver/helper/route_helper.dart';
 import 'package:toastification/toastification.dart';
-
-import 'firebase_options.dart';
 
 class MyHttpOverrides extends HttpOverrides {
   @override
@@ -56,12 +53,10 @@ Future<void> main() async {
       await init();
       await ScreenUtil.ensureScreenSize();
 
-      await Firebase.initializeApp(
-        options: DefaultFirebaseOptions.currentPlatform,
-      );
       runApp(const MyApp());
     },
     (error, stack) {
+      debugPrint("Uncaught startup/zone error: $error");
       if (kDebugMode) {
         log("error==========>>>>>>>>>\n$error");
         log("stack==========>>>>>>>>>\n$stack");

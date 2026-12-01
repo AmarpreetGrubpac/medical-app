@@ -11,7 +11,7 @@ Follow these steps to set up the project on your local machine and run the produ
 ### 1. Prerequisites (Setting up Flutter)
 Ensure you have the following installed on your machine:
 * [Flutter SDK](https://docs.flutter.dev/get-started/install) (Version 3.22.x or later is recommended)
-* [Dart SDK](https://dart.dev/get-dart)
+* [Dart SDK](https://dart.dev/get-dart)apk
 * Android Studio (with Android SDK) or Visual Studio Code
 * Xcode (for iOS development, macOS only)
 
