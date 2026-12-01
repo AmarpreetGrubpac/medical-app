@@ -22,6 +22,19 @@ subprojects {
     project.layout.buildDirectory.value(newSubprojectBuildDir)
 }
 subprojects {
+    if (name != "app") {
+        afterEvaluate {
+            plugins.withId("com.android.library") {
+                extensions.configure<com.android.build.api.dsl.LibraryExtension> {
+                    if ((compileSdk ?: 0) < 35) {
+                        compileSdk = 35
+                    }
+                }
+            }
+        }
+    }
+}
+subprojects {
     project.evaluationDependsOn(":app")
 }
 
