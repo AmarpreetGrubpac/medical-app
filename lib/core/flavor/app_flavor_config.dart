@@ -41,7 +41,7 @@ class AppFlavorConfig {
   static final AppFlavorConfig dev = AppFlavorConfig(
     flavor: AppFlavor.dev,
     appName: "GrubPac Medical Dev",
-    baseUrl: "https://preprod.43.204.34.10.nip.io/api/v1/",
+    baseUrl: "https://api-preprod.grubpacuat.com/api/v1/",
     packageId: "com.grubpac.medical.test",
     hasTestMode: true,
   );
@@ -50,7 +50,7 @@ class AppFlavorConfig {
   static final AppFlavorConfig staging = AppFlavorConfig(
     flavor: AppFlavor.staging,
     appName: "GrubPac Medical Staging",
-    baseUrl: "https://staging.43.204.34.10.nip.io/api/v1/",
+    baseUrl: "https://api-staging.grubpacuat.com/api/v1/",
     packageId: "com.grubpac.medical.staging",
     hasTestMode: true,
   );
@@ -59,7 +59,7 @@ class AppFlavorConfig {
   static final AppFlavorConfig prod = AppFlavorConfig(
     flavor: AppFlavor.prod,
     appName: "GrubPac Medical",
-    baseUrl: "https://43.204.34.10.nip.io/api/v1/",
+    baseUrl: "https://api-admin.grubpacuat.com/api/v1/",
     packageId: "com.grubpac.medical",
     hasTestMode: false,
   );
