@@ -182,60 +182,9 @@ class MockDataProvider {
       );
     }
 
-    // 5. Simulator Health Check
-    if (cleanUri.contains('/simulator/boxes/') && cleanUri.contains('/health')) {
-      return const Response(
-        statusCode: 200,
-        body: {
-          "success": true,
-          "data": {
-            "id": "GP-MED-BOX-001",
-            "box_display_id": "MED-001",
-            "name": "GrubBox Medical Pro",
-            "is_connected": true,
-            "is_driver_connected": true,
-            "driver_id": "DEMO-MED-001",
-            "battery_level": 92,
-            "battery_1_level": 92,
-            "battery_2_level": 95,
-            "is_locked": false,
-            "zone_1_temp": 4,
-            "zone_2_temp": -18,
-            "ext_temp": 22,
-            "connection_status": "online",
-            "power_status": "on",
-            "health_status": "good",
-            "gps_available": true,
-            "latitude": 28.6139,
-            "longitude": 77.2090,
-            "solar_panel": true,
-            "220V_110V_port": true,
-            "usb_port": true,
-            "Memorycard_used": 28.5,
-            "gyrosensor": "stable",
-            "turn_signals": "normal",
-            "is_dual_zone": true,
-            "bluetooth_available": true,
-            "wifi_connected": true,
-            "settings": {
-              "is_dual_zone": true,
-              "zone_1_temp": 4,
-              "zone_2_temp": -18,
-              "advert_display_enabled": true,
-              "ioniser_enabled": true,
-              "light_enabled": true,
-              "zone_1_status": true,
-              "zone_2_status": true,
-              "saveToCard": true,
-              "Adas": true,
-              "BoxCam": true,
-              "flood_light": false,
-              "is_power_on": true,
-              "is_charging": false
-            }
-          }
-        },
-      );
+    final health = RegExp(r'^/simulator/boxes/([^/]+)/health$').firstMatch(cleanUri);
+    if (method == 'GET' && health != null) {
+      return getMockResponse('/boxes/${health.group(1)}', 'GET');
     }
 
     // 6. Box List / Details / Claim / Connect / Settings
@@ -308,8 +257,8 @@ class MockDataProvider {
               "turn_signals": "normal",
               "settings": {
                 "is_dual_zone": true,
-                "zone_1_temp": 4,
-                "zone_2_temp": -15,
+                "zone_1_target_temp": 4,
+                "zone_2_target_temp": -15,
                 "advert_display_enabled": true,
                 "ioniser_enabled": true,
                 "light_enabled": true,
@@ -338,111 +287,121 @@ class MockDataProvider {
         );
       }
 
-      // Box list (GET)
+      // List and detail reads share the same telemetry fixtures.
       if (method == 'GET') {
+        const boxes = <Map<String, dynamic>>[
+          {
+            "id": "GP-MED-BOX-001",
+            "box_display_id": "MED-001",
+            "name": "GrubBox Medical Pro",
+            "is_connected": true,
+            "is_driver_connected": true,
+            "driver_id": "DEMO-MED-001",
+            "connected_user": {
+              "driver_id": "DEMO-MED-001",
+              "name": "Demo Doctor"
+            },
+            "battery_level": 92,
+            "battery_1_level": 92,
+            "battery_2_level": 95,
+            "is_locked": false,
+            "zone_1_temp": 4,
+            "zone_2_temp": -18,
+            "ext_temp": 22,
+            "connection_status": "online",
+            "power_status": "on",
+            "health_status": "good",
+            "gps_available": true,
+            "latitude": 28.6139,
+            "longitude": 77.2090,
+            "solar_panel": true,
+            "220V_110V_port": true,
+            "usb_port": true,
+            "Memorycard_used": 28.5,
+            "gyrosensor": "stable",
+            "turn_signals": "normal",
+            "is_dual_zone": true,
+            "bluetooth_available": true,
+            "wifi_connected": true,
+            "settings": {
+              "is_dual_zone": true,
+              "zone_1_target_temp": 4,
+              "zone_2_target_temp": -18,
+              "advert_display_enabled": true,
+              "ioniser_enabled": true,
+              "light_enabled": true,
+              "zone_1_status": true,
+              "zone_2_status": true,
+              "saveToCard": true,
+              "Adas": true,
+              "BoxCam": true,
+              "flood_light": false,
+              "is_power_on": true,
+              "is_charging": false
+            }
+          },
+          {
+            "id": "GP-MED-BOX-002",
+            "box_display_id": "MED-002",
+            "name": "GrubBox Medical Lite",
+            "is_connected": false,
+            "is_driver_connected": false,
+            "driver_id": null,
+            "battery_level": 78,
+            "battery_1_level": 78,
+            "battery_2_level": null,
+            "is_locked": true,
+            "zone_1_temp": 6,
+            "zone_2_temp": null,
+            "ext_temp": 23,
+            "connection_status": "standby",
+            "power_status": "on",
+            "health_status": "good",
+            "gps_available": true,
+            "latitude": 28.6145,
+            "longitude": 77.2095,
+            "solar_panel": false,
+            "220V_110V_port": false,
+            "usb_port": true,
+            "Memorycard_used": 15.0,
+            "gyrosensor": "stable",
+            "turn_signals": "normal",
+            "is_dual_zone": false,
+            "bluetooth_available": true,
+            "wifi_connected": false,
+            "settings": {
+              "is_dual_zone": false,
+              "zone_1_target_temp": 6,
+              "zone_2_target_temp": null,
+              "advert_display_enabled": false,
+              "ioniser_enabled": false,
+              "light_enabled": false,
+              "zone_1_status": true,
+              "zone_2_status": false,
+              "saveToCard": false,
+              "Adas": false,
+              "BoxCam": false,
+              "flood_light": false,
+              "is_power_on": true,
+              "is_charging": false
+            }
+          }
+        ];
+        final detail = RegExp(r'^/boxes/([^/]+)$').firstMatch(cleanUri);
+        if (detail != null) {
+          for (final box in boxes) {
+            if (box['id'] == detail.group(1)) {
+              return Response(statusCode: 200, body: {"success": true, "data": box});
+            }
+          }
+          return const Response(
+            statusCode: 404,
+            body: {"success": false, "message": "Box not found"},
+          );
+        }
         return const Response(
           statusCode: 200,
-          body: {
-            "success": true,
-            "data": [
-              {
-                "id": "GP-MED-BOX-001",
-                "box_display_id": "MED-001",
-                "name": "GrubBox Medical Pro",
-                "is_connected": true,
-                "is_driver_connected": true,
-                "driver_id": "DEMO-MED-001",
-                "connected_user": {
-                  "driver_id": "DEMO-MED-001",
-                  "name": "Demo Doctor"
-                },
-                "battery_level": 92,
-                "battery_1_level": 92,
-                "battery_2_level": 95,
-                "is_locked": false,
-                "zone_1_temp": 4,
-                "zone_2_temp": -18,
-                "ext_temp": 22,
-                "connection_status": "online",
-                "power_status": "on",
-                "health_status": "good",
-                "gps_available": true,
-                "latitude": 28.6139,
-                "longitude": 77.2090,
-                "solar_panel": true,
-                "220V_110V_port": true,
-                "usb_port": true,
-                "Memorycard_used": 28.5,
-                "gyrosensor": "stable",
-                "turn_signals": "normal",
-                "is_dual_zone": true,
-                "bluetooth_available": true,
-                "wifi_connected": true,
-                "settings": {
-                  "is_dual_zone": true,
-                  "zone_1_temp": 4,
-                  "zone_2_temp": -18,
-                  "advert_display_enabled": true,
-                  "ioniser_enabled": true,
-                  "light_enabled": true,
-                  "zone_1_status": true,
-                  "zone_2_status": true,
-                  "saveToCard": true,
-                  "Adas": true,
-                  "BoxCam": true,
-                  "flood_light": false,
-                  "is_power_on": true,
-                  "is_charging": false
-                }
-              },
-              {
-                "id": "GP-MED-BOX-002",
-                "box_display_id": "MED-002",
-                "name": "GrubBox Medical Lite",
-                "is_connected": false,
-                "is_driver_connected": false,
-                "driver_id": null,
-                "battery_level": 78,
-                "battery_1_level": 78,
-                "battery_2_level": null,
-                "is_locked": true,
-                "zone_1_temp": 6,
-                "zone_2_temp": null,
-                "ext_temp": 23,
-                "connection_status": "standby",
-                "power_status": "on",
-                "health_status": "good",
-                "gps_available": true,
-                "latitude": 28.6145,
-                "longitude": 77.2095,
-                "solar_panel": false,
-                "220V_110V_port": false,
-                "usb_port": true,
-                "Memorycard_used": 15.0,
-                "gyrosensor": "stable",
-                "turn_signals": "normal",
-                "is_dual_zone": false,
-                "bluetooth_available": true,
-                "wifi_connected": false,
-                "settings": {
-                  "is_dual_zone": false,
-                  "zone_1_temp": 6,
-                  "zone_2_temp": null,
-                  "advert_display_enabled": false,
-                  "ioniser_enabled": false,
-                  "light_enabled": false,
-                  "zone_1_status": true,
-                  "zone_2_status": false,
-                  "saveToCard": false,
-                  "Adas": false,
-                  "BoxCam": false,
-                  "flood_light": false,
-                  "is_power_on": true,
-                  "is_charging": false
-                }
-              }
-            ]
-          },
+          body: {"success": true, "data": boxes},
         );
       }
 
