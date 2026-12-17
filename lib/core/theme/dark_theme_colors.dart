@@ -7,7 +7,7 @@ class DarkThemeColors {
 
   //
   static const Color contentNeutralSecondary = Color(0xFFC1C7C4);
-  static const Color contentNeutralLight = Color(0xFF506157);
+  static const Color contentNeutralLight = Color(0xFF9AA8A0);
   static const Color backgroundBrandSecondary = Color(0xFF551B0C);
   static const Color contentBrandDefault = Color(0xFF87928B);
   static const Color backgroundNeutralSecondary = Color(0xFF1F3328);

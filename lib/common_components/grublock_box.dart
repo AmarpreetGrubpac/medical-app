@@ -28,6 +28,7 @@ class GrubLockBox extends StatelessWidget {
             children: [
               SvgPicture.asset(
                 isLocked ? IconAsset.lock : IconAsset.unlock,
+                semanticsLabel: isLocked ? 'Locked' : 'Unlocked',
                 height: 24.h,
                 width: 24.h,
               ),

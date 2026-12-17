@@ -64,14 +64,26 @@ class BoxManagementController extends GetxController
   }
 
   List<BoxInfo> boxes = <BoxInfo>[];
+  int _boxCacheGeneration = 0;
+
+  void clearCachedBoxes() {
+    _boxCacheGeneration++;
+    boxes.clear();
+    currentPage = 0;
+    boxLoadError = null;
+    loadingBoxes = false;
+    update();
+  }
 
   Future<void> fetchBoxes({bool isRefresh = true}) async {
+    final generation = _boxCacheGeneration;
     try {
       if (isRefresh || boxes.isEmpty) {
         loadingBoxes = true;
         boxLoadError = null;
         update();
         var res = await boxRepo.getBoxList();
+        if (generation != _boxCacheGeneration || isClosed) return;
         if (res.statusCode == 200) {
           var boxList = <BoxInfo>[];
           for (var item in res.body['data']) {
@@ -85,11 +97,15 @@ class BoxManagementController extends GetxController
         }
       }
     } catch (e) {
-      boxLoadError = e is Failure ? e.message : AppString.somethingWentWrong;
-      AppUtils.apiErrorHandler(e);
+      if (generation == _boxCacheGeneration && !isClosed) {
+        boxLoadError = e is Failure ? e.message : AppString.somethingWentWrong;
+        AppUtils.apiErrorHandler(e);
+      }
     } finally {
-      loadingBoxes = false;
-      update();
+      if (generation == _boxCacheGeneration && !isClosed) {
+        loadingBoxes = false;
+        update();
+      }
     }
   }
 

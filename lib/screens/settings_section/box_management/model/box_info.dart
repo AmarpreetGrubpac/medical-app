@@ -62,6 +62,13 @@ class BoxInfo {
   final bool? solarPanel;
   final bool? port220V110V;
   final double? memoryCardUsed;
+
+  int? get memoryCardUsagePercent {
+    final usage = memoryCardUsed;
+    if (usage == null || !usage.isFinite) return null;
+    // Simulator telemetry may provide a ratio or a percentage point value.
+    return (usage <= 1 ? usage * 100 : usage).clamp(0, 100).round();
+  }
   final String? gyroSensor;
   final String? turnSignals;
   final bool? isDualZone;

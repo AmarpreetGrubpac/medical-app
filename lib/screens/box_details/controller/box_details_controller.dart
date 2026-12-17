@@ -32,9 +32,15 @@ class BoxDetailsController extends GetxController {
   final Map<int, int> _previousTargets = {};
   bool get hasPendingTemperatureChanges =>
       _temperatureWritePending || _temperatureDrafts.isNotEmpty;
+  bool get isDemoMode => boxRepo.apiClient.isDemoMode;
+  bool get demoZonesOff => isDemoMode && !zoneBox1Switch && !zoneBox2Switch;
+  int get singleZone => isDemoMode && !zoneBox1Switch && zoneBox2Switch ? 2 : 1;
+  int get targetZone => dualZoneSwitch ? selectedBattery : singleZone;
+
   bool get canEditSelectedTarget =>
+      !demoZonesOff &&
       !_temperatureWritePending &&
-      (selectedBattery == 1 || !dualZoneSwitch
+      (targetZone == 1
               ? boxInfo?.settings?.zone1Temp
               : boxInfo?.settings?.zone2Temp) !=
           null;
@@ -200,7 +206,7 @@ class BoxDetailsController extends GetxController {
               'Target temperature is unavailable or a change is pending. Refresh and try again.');
       return;
     }
-    final zone = selectedBattery == 1 || !dualZoneSwitch ? 1 : 2;
+    final zone = targetZone;
     _previousTargets.putIfAbsent(
         zone, () => zone == 1 ? firstBattery : secondBattery);
     _temperatureDrafts[zone] = value;
@@ -320,6 +326,10 @@ class BoxDetailsController extends GetxController {
 
   /// DUAL ZONE
   void toggleDualZone() {
+    if (isDemoMode) {
+      _setDemoZones(true, !dualZoneSwitch);
+      return;
+    }
     if (_pendingSettings.contains('is_dual_zone')) return;
     final previous = dualZoneSwitch;
     dualZoneSwitch = !previous;
@@ -372,6 +382,10 @@ class BoxDetailsController extends GetxController {
 
   /// ZONE BOX 1
   void toggleZoneBox1() {
+    if (isDemoMode) {
+      _setDemoZones(!zoneBox1Switch, zoneBox2Switch);
+      return;
+    }
     if (_pendingSettings.contains('zone_1_status')) return;
     final previous = zoneBox1Switch;
     zoneBox1Switch = !previous;
@@ -384,6 +398,10 @@ class BoxDetailsController extends GetxController {
 
   /// ZONE BOX 2
   void toggleZoneBox2() {
+    if (isDemoMode) {
+      _setDemoZones(zoneBox1Switch, !zoneBox2Switch);
+      return;
+    }
     if (!dualZoneSwitch) return;
     if (_pendingSettings.contains('zone_2_status')) return;
     final previous = zoneBox2Switch;
@@ -393,6 +411,29 @@ class BoxDetailsController extends GetxController {
       zoneBox2Switch = previous;
       update();
     });
+  }
+
+  Future<void> _setDemoZones(bool zone1, bool zone2) async {
+    if (hasPendingSettings) return;
+    final previous = (zoneBox1Switch, zoneBox2Switch, dualZoneSwitch, selectedBattery);
+    zoneBox1Switch = zone1;
+    zoneBox2Switch = zone2;
+    dualZoneSwitch = zone1 && zone2;
+    onSelectBattery(targetZone);
+    await _updateSettings(
+      {
+        'is_dual_zone': dualZoneSwitch,
+        'zone_1_status': zone1,
+        'zone_2_status': zone2,
+      },
+      onRollback: () {
+        final (wasZone1, wasZone2, wasDual, selection) = previous;
+        zoneBox1Switch = wasZone1;
+        zoneBox2Switch = wasZone2;
+        dualZoneSwitch = wasDual;
+        onSelectBattery(selection);
+      },
+    );
   }
 
   /// IONISER

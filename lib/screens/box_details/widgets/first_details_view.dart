@@ -298,16 +298,19 @@ class _BatteryBox extends StatelessWidget {
                       top: 41.h,
                       bottom: 50.h,
                       left: 22.w,
-                      child: BatteryBoxWidget(
-                        isSelected: true,
-                        title: "Zone 1",
-                        temp: controller.boxInfo?.zone1Temp?.round(),
-                        targetTemp:
-                            controller.boxInfo?.settings?.zone1Temp == null
-                                ? null
-                                : controller.firstBattery,
-                        type: BatteryBoxType.full,
-                      ),
+                      child: controller.demoZonesOff
+                          ? AppText(text: 'Zones off', color: AppTheme.contentNeutralPrimary)
+                          : BatteryBoxWidget(
+                              isSelected: true,
+                              title: controller.singleZone == 2 ? 'Zone 2' : 'Zone 1',
+                              temp: controller.singleZone == 2
+                                  ? controller.boxInfo?.zone2Temp?.round()
+                                  : controller.boxInfo?.zone1Temp?.round(),
+                              targetTemp: controller.singleZone == 2
+                                  ? controller.boxInfo?.settings?.zone2Temp
+                                  : controller.boxInfo?.settings?.zone1Temp,
+                              type: BatteryBoxType.full,
+                            ),
                     ),
 
                   /// FIRST

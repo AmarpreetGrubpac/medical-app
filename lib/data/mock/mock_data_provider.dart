@@ -1,6 +1,10 @@
 import 'package:get/get_connect/http/src/response/response.dart';
 
 class MockDataProvider {
+  static final _connections = <String, bool>{};
+  static final _locks = <String, bool>{};
+  static final _settings = <String, Map<String, dynamic>>{};
+
   static Response? getMockResponse(String uri, String method, {dynamic body}) {
     final cleanUri = uri.trim();
 
@@ -98,6 +102,9 @@ class MockDataProvider {
     }
 
     if (cleanUri.contains('/auth/logout')) {
+      _connections.clear();
+      _locks.clear();
+      _settings.clear();
       return const Response(
         statusCode: 200,
         body: {
@@ -162,7 +169,15 @@ class MockDataProvider {
     }
 
     // 4. Box Lock / Grublock
-    if (cleanUri.contains('/grublock/lock') || cleanUri.contains('/grublock/emergency_unlock')) {
+    if (method == 'PATCH' &&
+        (cleanUri == '/grublock/lock' ||
+            cleanUri == '/grublock/emergency_unlock')) {
+      final ids = body is Map ? body['ids'] : null;
+      if (ids is List) {
+        for (final id in ids.whereType<String>()) {
+          _locks[id] = cleanUri == '/grublock/lock';
+        }
+      }
       return const Response(
         statusCode: 200,
         body: {
@@ -190,7 +205,11 @@ class MockDataProvider {
     // 6. Box List / Details / Claim / Connect / Settings
     if (cleanUri.contains('/boxes')) {
       // Box settings update
-      if (cleanUri.contains('/settings') && (method == 'PATCH' || method == 'PUT')) {
+      final settingsRoute = RegExp(r'^/boxes/([^/]+)/settings$').firstMatch(cleanUri);
+      if (settingsRoute != null && (method == 'PATCH' || method == 'PUT')) {
+        if (body is Map<String, dynamic>) {
+          (_settings[settingsRoute.group(1)!] ??= {}).addAll(body);
+        }
         return const Response(
           statusCode: 200,
           body: {
@@ -201,7 +220,9 @@ class MockDataProvider {
       }
 
       // Box connection
-      if (cleanUri.contains('/connection')) {
+      final connection = RegExp(r'^/boxes/([^/]+)/connection$').firstMatch(cleanUri);
+      if (connection != null && (method == 'POST' || method == 'DELETE')) {
+        _connections[connection.group(1)!] = method == 'POST';
         return const Response(
           statusCode: 200,
           body: {
@@ -289,7 +310,7 @@ class MockDataProvider {
 
       // List and detail reads share the same telemetry fixtures.
       if (method == 'GET') {
-        const boxes = <Map<String, dynamic>>[
+        const fixtures = <Map<String, dynamic>>[
           {
             "id": "GP-MED-BOX-001",
             "box_display_id": "MED-001",
@@ -387,6 +408,29 @@ class MockDataProvider {
             }
           }
         ];
+        final boxes = fixtures.map((fixture) {
+          final id = fixture['id'];
+          final connected = _connections[id];
+          final settings = _settings[id] ?? const <String, dynamic>{};
+          return <String, dynamic>{
+            ...fixture,
+            if (connected != null) ...{
+              'is_connected': connected,
+              'is_driver_connected': connected,
+              'connection_status': connected ? 'online' : 'standby',
+              'driver_id': connected ? 'DEMO-MED-001' : null,
+              'connected_user': connected
+                  ? {'driver_id': 'DEMO-MED-001', 'name': 'Demo Doctor'}
+                  : null,
+            },
+            'is_locked': _locks[id] ?? fixture['is_locked'],
+            'is_dual_zone': settings['is_dual_zone'] ?? fixture['is_dual_zone'],
+            'settings': {
+              ...fixture['settings'] as Map<String, dynamic>,
+              ...settings,
+            },
+          };
+        }).toList();
         final detail = RegExp(r'^/boxes/([^/]+)$').firstMatch(cleanUri);
         if (detail != null) {
           for (final box in boxes) {
@@ -399,7 +443,7 @@ class MockDataProvider {
             body: {"success": false, "message": "Box not found"},
           );
         }
-        return const Response(
+        return Response(
           statusCode: 200,
           body: {"success": true, "data": boxes},
         );
@@ -479,6 +523,11 @@ class MockDataProvider {
           "data": {
             "faq_categories": [
               {
+                "id": "demo-troubleshooting",
+                "name": "Troubleshooting",
+                "_count": {"questions": 1}
+              },
+              {
                 "id": "cat-1",
                 "name": "Box Connectivity & Bluetooth",
                 "icon": {
@@ -515,13 +564,27 @@ class MockDataProvider {
                 }
               }
             ],
-            "count": 3
+            "count": 4
           }
         },
       );
     }
 
     if (cleanUri.contains('/support/faq')) {
+      if (Uri.tryParse(cleanUri)?.queryParameters['category_id'] ==
+          'demo-troubleshooting') {
+        return const Response(statusCode: 200, body: {
+          'success': true,
+          'data': {
+            'faqs': [{
+              'id': 'demo-connection-help',
+              'question': 'What if my box does not connect?',
+              'answer': 'Check the box power and Bluetooth, then retry from Box Management.',
+            }],
+            'count': 1,
+          },
+        });
+      }
       return const Response(
         statusCode: 200,
         body: {

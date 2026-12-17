@@ -101,14 +101,7 @@ class BoxManagementScreen extends StatelessWidget {
                                                 //     text: box.boxDisplayId,
                                                 //     fontSize: 13.sp,
                                                 //     fontWeight: FontWeight.w200),
-                                                Padding(
-                                                  padding: EdgeInsets.only(
-                                                      top: 8.h, bottom: 24.h),
-                                                  child: AppText(
-                                                      text: AppString.lastLog,
-                                                      fontWeight:
-                                                          FontWeight.w400),
-                                                ),
+                                                24.h.verticalSpace,
                                                 IntrinsicWidth(
                                                   child: CommonOutlinedButton(
                                                     onPressed: box.isConnected

@@ -134,7 +134,14 @@ class ApiClient extends GetxService {
   }) async {
     if (isDemoMode) {
       debugPrint('====> [DEMO MODE] Intercepted GET: $uri');
-      final mockRes = _demoResponse(uri, 'GET');
+      final path = Uri.parse(uri);
+      final mockUri = query == null || query.isEmpty
+          ? uri
+          : path.replace(queryParameters: {
+              ...path.queryParameters,
+              ...query.map((key, value) => MapEntry(key, value.toString())),
+            }).toString();
+      final mockRes = _demoResponse(mockUri, 'GET');
       if (mockRes != null) return mockRes;
     }
     try {

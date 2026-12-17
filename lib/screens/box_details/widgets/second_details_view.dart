@@ -154,11 +154,11 @@ class _ZoneBoxes extends StatelessWidget {
                         "--",
                 achievedTemp:
                     controller.boxInfo?.zone2Temp?.toString() ?? "--",
-                isOn: controller.dualZoneSwitch && controller.zoneBox2Switch,
-                onToggle: (isConnected && controller.dualZoneSwitch)
+                isOn: (controller.isDemoMode || controller.dualZoneSwitch) && controller.zoneBox2Switch,
+                onToggle: (isConnected && (controller.isDemoMode || controller.dualZoneSwitch))
                     ? controller.toggleZoneBox2
                     : () {},
-                type: (controller.dualZoneSwitch && controller.zoneBox2Switch)
+                type: ((controller.isDemoMode || controller.dualZoneSwitch) && controller.zoneBox2Switch)
                     ? ZoneBoxType.getType(
                         controller.boxInfo?.settings?.zone2Temp ??
                             controller.secondBattery)
@@ -611,7 +611,7 @@ class _StorageWidget extends StatelessWidget {
               title: AppString.memoryCardLabel,
               trailing: AppText(
                   text:
-                      "${((controller.boxInfo?.memoryCardUsed ?? 0.0) * 100).round()}%",
+                      "${controller.boxInfo?.memoryCardUsagePercent ?? 0}%",
                   fontWeight: FontWeight.w600),
             ),
             ExpandableBox(

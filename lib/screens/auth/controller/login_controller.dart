@@ -13,6 +13,7 @@ import 'package:grubpac_driver/screens/auth/model/carousel_model.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:grubpac_driver/core/flavor/app_flavor_config.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:grubpac_driver/screens/settings_section/box_management/controller/box_management_controller.dart';
 
 class LoginController extends GetxController implements GetxService{
   final AuthRepo authRepo;
@@ -63,6 +64,9 @@ class LoginController extends GetxController implements GetxService{
 
   /// TOGGLE DEMO TEST ENVIRONMENT
   Future<void> toggleDemoMode() async {
+    if (Get.isRegistered<BoxManagementController>()) {
+      Get.find<BoxManagementController>().clearCachedBoxes();
+    }
     isDemoMode = !isDemoMode;
     final prefs = Get.find<SharedPreferences>();
 
